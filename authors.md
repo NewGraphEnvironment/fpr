@@ -12,14 +12,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/NewGraphEnvironment/fpr/blob/main/DESCRIPTION)
 
-Irvine A (2026). *fpr: Fish Passage Data Wrangling and Reporting
+Irvine A (2027). *fpr: Fish Passage Data Wrangling and Reporting
 Functions*. R package version 1.2.0,
 <https://github.com/NewGraphEnvironment/fpr>.
 
     @Manual{,
       title = {fpr: Fish Passage Data Wrangling and Reporting Functions},
       author = {Allan Irvine},
-      year = {2026},
+      year = {2027},
       note = {R package version 1.2.0},
       url = {https://github.com/NewGraphEnvironment/fpr},
     }
