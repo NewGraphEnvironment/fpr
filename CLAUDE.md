@@ -478,7 +478,7 @@ fenced block, ready to paste. Never prefix it with `!`: here it does not run, or
   dropped flag shows before anything is written.
 - **Several commands go on one line.** A multi-line paste can run only its first line, with no
   error: join them with `&&` or a `for` loop over the list, still short enough not to wrap;
-  past that, hand one per turn.
+  past that, or for a hidden value, hand one per turn.
 
 **A file under `~/Downloads` may be unreadable by the agent process.** Probe with
 `ls ~/Downloads >/dev/null 2>&1 && echo readable || echo blocked`; Desktop and Documents are
@@ -717,7 +717,7 @@ Key a CI waiter on `gh run list --commit "$(git rev-parse <ref>)"` and pick a ru
 # Code Check — R
 Traps in R: the language and base/utils behaviour, package internals (`R CMD build`, `.Rbuildignore`, roxygen, lintr, `data-raw/`, testthat, pak), and the DBI/duckdb/arrow data layer.
 
-*Index only: each rule's heading and first sentence. 51 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 52 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-r.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Read-back shape must match write-back shape
 A script that reads a file and writes it **back to the same path** is idempotent only if the reader accepts what the writer produces.
@@ -787,6 +787,9 @@ Set whole named fields, `x[names(val)] <- val`, with every element of `val` name
 
 ### A database driver's value is not a base R type — and it fails twice
 A column fetched through DBI does not arrive as the base type its SQL type suggests.
+
+### RPostgres can commit nothing and still return TRUE
+Run optional queries under a savepoint.
 
 ### A value compared as `::text` in SQL has PostgreSQL's spelling, not R's
 Write native types from R and cast once in SQL.
@@ -995,7 +998,7 @@ Refit a mixed count or binary model at `nAGQ = 25` before reading its AIC or slo
 # Code Check — Shell
 Tool-level traps in bash, sed, git and `gh`, and in the host toolchain those commands depend on.
 
-*Index only: each rule's heading and first sentence. 28 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
+*Index only: each rule's heading and first sentence. 30 rules no review has applied are left out; `/code-check` still lists them. The full text is soul's `conventions/code-check-shell.md`; read it before writing or reviewing code in its area. `/code-check` loads it in full.*
 
 ### Reading a file line-by-line drops the last line without a trailing newline
 - `while IFS= read -r line; do ...; done < file` skips a final line that has no newline after it.
@@ -2072,16 +2075,23 @@ and each missing piece fails quietly in its own way. Verify anything structural 
 cross-references — against the built page the first time you use it. Numbered captions
 are not on the site at all: `r-packages.md`, Vignettes, says why and what `as_is` costs.
 
-## Tables in an article: a footnote goes through kableExtra on an HTML kable
+## Tables in an article: a note goes in a paragraph under the table
 
-Write a table that needs a note as `knitr::kable(x, format = "html", caption = ) |>
-kableExtra::kable_styling(full_width = FALSE) |> kableExtra::footnote(general = , general_title = "")`,
-with `kableExtra` in `Suggests`. A pandoc footnote is dropped (above), and a note long enough to
-need one does not belong in the caption. Both pieces matter: `footnote()` on a bare `kable()`
-numbers the caption twice ("Table 2: Table 3:") and writes `NA` into the table's `style`
-attribute, and adding `kable_styling()` without `format = "html"` still doubles the caption.
+A footnote, `gt`'s and `flextable`'s included, is as wide as its table, so under a wide one a phone
+reader scrolls sideways. A caption is as wide too: keep `chf_kable()`'s short, and name a wide
+`chf_lt()` table in the text above, not in `caption_text`, which a phone does not show.
 
-*10 lines of evidence for the rules above are in `conventions/pkgdown-publishing.md`.*
+Build the table with `chef::chf_kable(x, caption_text = , scroll = FALSE, row.names = FALSE)` or
+`chef::chf_lt(x)` (`chef` in `Suggests` and `Remotes`).
+
+Keep a footnote for a short mark on a table that fits a phone: `chf_kable(footnote_text = )`, or
+`knitr::kable(x, format = "html", caption = ) |> kableExtra::kable_styling(full_width = FALSE) |>
+kableExtra::footnote(general = , general_title = "")`, with `kableExtra` in `Suggests`. Both pieces
+matter: `footnote()` on a bare `kable()` numbers the caption twice ("Table 2: Table 3:") and
+writes `NA` into the table's `style` attribute, and adding `kable_styling()` without
+`format = "html"` still doubles the caption. A pandoc footnote is dropped (above).
+
+*22 lines of evidence for the rules above are in `conventions/pkgdown-publishing.md`.*
 
 # Planning Conventions
 How Claude manages structured planning for complex tasks using planning-with-files (PWF).
@@ -2430,7 +2440,7 @@ exclusions: list(
 
 ### Scaffold checklist
 
-- Right after `gh repo create`, the repo's `ecosystem.yml` row, with a tagline, in its own soul PR with soul's README re-rendered (`uv run --script scripts/ecosystem/ecosystem_registry.py render --readme README.md`), merged within 7 days, when the daily registry check starts failing a repo with no row
+- Right after `gh repo create`, the repo's `ecosystem.yml` row, with a tagline, in its own soul PR with soul's README re-rendered (`uv run --no-config --locked --script scripts/ecosystem/ecosystem_registry.py render --readme README.md`), merged within 7 days, when the daily registry check starts failing a repo with no row
 - `usethis::create_package(".")`
 - `usethis::use_mit_license("New Graph Environment Ltd.")`; `Authors@R` as in `/citation-cff`
 - `usethis::use_testthat(edition = 3)`, with one real test: git keeps no empty `tests/testthat/`, and testthat aborts on one with `No test files found.`
